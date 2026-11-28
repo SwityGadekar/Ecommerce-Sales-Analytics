@@ -86,8 +86,6 @@ SELECT * FROM OrderDetails1;
 SELECT * FROM Payments1;
 SELECT * FROM Shipments1;
 
-
-
 -- Check the total records.
 SELECT COUNT(*) FROM Customers1;
 SELECT COUNT(*) FROM Products1;
@@ -449,5 +447,87 @@ ORDER BY OrderDate, OrderID)
 AS Next_Order
 FROM Orders1;
 
--- CTE QUESTION -- 
+-- 53. Divide customers into 4 groups based on total spending using NTILE().
+WITH CustomerSales AS (
+SELECT 
+CustomerID,
+SUM(OrderTotal) AS Total_Spent
+FROM Orders1
+GROUP BY CustomerID)
+SELECT
+CustomerID,
+Total_Spent,
+NTILE(4) 
+OVER (ORDER BY Total_Spent DESC
+) AS Spending_Group
+FROM CustomerSales;
 
+-- 54. Find the most expensive product in each category using First_Value.
+SELECT
+ProductName,
+Category,
+UnitPrice,
+FIRST_VALUE (ProductName)
+OVER (PARTITION BY Category
+ORDER BY UnitPrice DESC)
+AS Most_Expensive_Product
+FROM Products1;
+
+-- CTE QUESTION -- 
+-- 55.Find customers from Nagpur using CTE.
+WITH NagpurCustomers AS (
+SELECT * FROM Customers1
+WHERE City = 'Nagpur')
+SELECT * FROM NagpurCustomers;
+
+-- 56. Find products whose price is greater than 5000Rs.
+WITH ProductData AS (
+SELECT * FROM Products1
+)
+SELECT * FROM ProductData
+WHERE UnitPrice > 5000;
+
+-- 57. Calculate total spending by each customer.
+WITH CustomerSales AS (
+SELECT 
+CustomerID,
+SUM(OrderTotal) AS Total_Spent
+FROM Orders1
+GROUP BY CustomerID)
+SELECT * FROM CustomerSales;
+
+-- 58. Find the average order value.
+WITH AverageSales AS (
+SELECT AVG(OrderTotal) AS Average_Order
+FROM Orders1)
+SELECT * FROM AverageSales;
+
+-- 59. Display product names with their total revenue.
+WITH ProductSales AS (
+SELECT
+ProductID,
+SUM(LineTotal) AS Total_Revenue
+FROM OrderDetails1
+GROUP BY ProductID)
+SELECT 
+P.ProductName,
+PS.Total_Revenue
+FROM Products1 P
+JOIN ProductSales PS
+ON P.ProductID = PS.ProductID;
+
+-- 60. Find customer names with their order count. 
+WITH OrderCount AS (
+SELECT 
+CustomerID,
+COUNT(OrderID) AS Total_Orders
+FROM Orders1
+GROUP BY CustomerID)
+SELECT 
+C.CustomerName,
+OC.Total_Orders
+FROM Customers C
+JOIN OrderCOUNT OC
+ON C.CustomerID = OC.CustomerID;
+
+-------------- END OF PROJECT -------------------- 
